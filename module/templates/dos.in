@@ -2,21 +2,21 @@
   calculation = 'nscf',
   restart_mode = 'from_scratch',
   outdir = './tmp/',
-  pseudo_dir = '../pseudo/',
+  pseudo_dir = 'pseudo/',
   prefix = 'aln'
   verbosity = '{VERBOSITY}',
 /
 &SYSTEM
   ibrav = 4,
-  celldm(1) = {LATTICE_PARAM_A},
-  celldm(3) = {LATTICE_PARAM_C},
+  celldm(1) = {CELLDM_A},
+  celldm(3) = {CELLDM_CA},
   nat = {NAT},
   ntyp = {NTYP},
   nbnd = {NBNDS},
   occupations = '{OCCUPATION}',
   smearing = '{SMR_METHOD}',
   ecutwfc = {ECUTWFC},
-  degauss = .02,
+  degauss = {DEGAUSS},
   ecutrho = {ECUTRHO},
 /
 &ELECTRONS

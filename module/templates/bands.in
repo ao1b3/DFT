@@ -2,13 +2,13 @@
   calculation = 'bands',
   prefix = 'aln',
   outdir = './tmp/',
-  pseudo_dir = '../pseudo/',
+  pseudo_dir = 'pseudo/',
   verbosity = '{VERBOSITY}',
 /
 &SYSTEM
   ibrav = 4,
-  celldm(1) = {LATTICE_PARAM_A},
-  celldm(3) = {LATTICE_PARAM_C},
+  celldm(1) = {CELLDM_A},
+  celldm(3) = {CELLDM_CA},
   nat = {NAT},
   ntyp = {NTYP},
   nbnd = {NBNDS},
@@ -39,5 +39,3 @@ K_POINTS (crystal_b)
 !  0.0 0.0 0.5  ! A
 !  0.3333 0.3333 0.0  ! K
 !  0.0 0.0 0.0  ! Gamma
-
-wf_collect=.true
