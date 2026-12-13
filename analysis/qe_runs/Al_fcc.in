@@ -1,0 +1,28 @@
+&CONTROL
+  calculation = 'vc-relax'
+  prefix = 'Al_fcc'
+  outdir = './tmp/'
+  pseudo_dir = './pseudo/'
+  etot_conv_thr = 1.0d-6
+  forc_conv_thr = 1.0d-4
+/
+&SYSTEM
+  ibrav = 2, celldm(1) = 7.60, nat = 1, ntyp = 1,
+  ecutwfc = 80, ecutrho = 550,
+  occupations = 'smearing', smearing = 'gauss', degauss = 0.02,
+/
+&ELECTRONS
+  conv_thr = 1.0d-10
+/
+&IONS
+/
+&CELL
+  cell_dofree = 'ibrav'
+  press_conv_thr = 0.1
+/
+ATOMIC_SPECIES
+Al 26.9815 Al.pbesol-n-rrkjus_psl.1.0.0.UPF
+ATOMIC_POSITIONS (crystal)
+Al 0.0 0.0 0.0
+K_POINTS (automatic)
+16 16 16 0 0 0

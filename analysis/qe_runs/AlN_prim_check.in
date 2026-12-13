@@ -1,0 +1,28 @@
+&CONTROL
+  calculation = 'scf'
+  prefix = 'alnprim'
+  outdir = './tmp/'
+  pseudo_dir = './pseudo/'
+/
+&SYSTEM
+  ibrav = 0, nat = 4, ntyp = 2,
+  ecutwfc = 80, ecutrho = 550,
+  occupations = 'smearing', smearing = 'gauss', degauss = 0.02,
+/
+&ELECTRONS
+  conv_thr = 1.0d-10
+/
+ATOMIC_SPECIES
+Al 26.9815 Al.pbesol-n-rrkjus_psl.1.0.0.UPF
+N  14.0067 N.pbesol-n-rrkjus_psl.1.0.0.UPF
+CELL_PARAMETERS (angstrom)
+   3.117621262   0.000000000   0.000000000
+  -1.558810631   2.699939212   0.000000000
+   0.000000000   0.000000000   4.990213690
+ATOMIC_POSITIONS (crystal)
+Al  0.666666667  0.333333333  0.499038294
+Al  0.333333333  0.666666667  0.999036482
+N   0.666666667  0.333333333  0.880963340
+N   0.333333333  0.666666667  0.380960917
+K_POINTS (automatic)
+8 8 6 0 0 0

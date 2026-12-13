@@ -1,0 +1,47 @@
+&CONTROL
+  calculation = 'scf'
+  prefix = 'Zn_ns1_k446'
+  outdir = './tmp/'
+  pseudo_dir = './pseudo/'
+  tprnfor = .true.
+  tstress = .true.
+/
+&SYSTEM
+  ibrav = 0, celldm(1) = 11.86435, nat = 16, ntyp = 3,
+  ecutwfc = 80, ecutrho = 550,
+  occupations = 'smearing', smearing = 'gauss', degauss = 0.02,
+  nbnd = 48,
+/
+&ELECTRONS
+  conv_thr = 1.0d-6
+  mixing_beta = 0.2
+  mixing_mode = 'local-TF'
+  mixing_ndim = 12
+/
+ATOMIC_SPECIES
+Al 26.9815 Al.pbesol-n-rrkjus_psl.1.0.0.UPF
+N  14.0067 N.pbesol-n-rrkjus_psl.1.0.0.UPF
+Zn 65.38 Zn.pbesol-dnl-rrkjus_psl.1.0.0.UPF
+CELL_PARAMETERS (alat)
+1.000000  0.000000  0.000000
+-0.500000  0.866025  0.000000
+0.000000  0.000000  0.799089
+ATOMIC_POSITIONS (alat)
+Zn 0.2499995 0.1443379 0.3953266
+Al 0.0013817 0.5781486 0.3993193
+Al 0.7499995 0.1427418 0.3993193
+Al 0.4986173 0.5781486 0.3993193
+Al -0.0031986 0.2905218 0.7980060
+Al -0.2499995 0.7179936 0.7980060
+Al 0.5031996 0.2905218 0.7980060
+Al 0.2500005 0.7216875 0.7971723
+N  0.2499995 0.1443379 0.7274444
+N  0.0012044 0.5780462 0.7022690
+N  0.7499995 0.1429466 0.7022690
+N  0.4987946 0.5780462 0.7022690
+N  -0.0151628 0.2974294 0.2999492
+N  -0.2499995 0.7041785 0.2999492
+N  0.5151638 0.2974294 0.2999492
+N  0.2500005 0.7216875 0.3033679
+K_POINTS (automatic)
+4 4 6 0 0 0

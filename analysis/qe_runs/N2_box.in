@@ -1,0 +1,24 @@
+&CONTROL
+  calculation = 'relax'
+  prefix = 'N2_box'
+  outdir = './tmp/'
+  pseudo_dir = './pseudo/'
+  etot_conv_thr = 1.0d-6
+  forc_conv_thr = 1.0d-4
+/
+&SYSTEM
+  ibrav = 1, celldm(1) = 18.9, nat = 2, ntyp = 1,
+  ecutwfc = 80, ecutrho = 550,
+  occupations = 'smearing', smearing = 'gauss', degauss = 0.02,
+/
+&ELECTRONS
+  conv_thr = 1.0d-10
+/
+&IONS
+/
+ATOMIC_SPECIES
+N  14.0067 N.pbesol-n-rrkjus_psl.1.0.0.UPF
+ATOMIC_POSITIONS (angstrom)
+N 0.0 0.0 0.0
+N 0.0 0.0 1.10
+K_POINTS (gamma)

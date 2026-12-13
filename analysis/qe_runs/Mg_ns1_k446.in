@@ -1,0 +1,47 @@
+&CONTROL
+  calculation = 'scf'
+  prefix = 'Mg_ns1_k446'
+  outdir = './tmp/'
+  pseudo_dir = './pseudo/'
+  tprnfor = .true.
+  tstress = .true.
+/
+&SYSTEM
+  ibrav = 0, celldm(1) = 11.908405, nat = 16, ntyp = 3,
+  ecutwfc = 80, ecutrho = 550,
+  occupations = 'smearing', smearing = 'gauss', degauss = 0.02,
+  nbnd = 48,
+/
+&ELECTRONS
+  conv_thr = 1.0d-6
+  mixing_beta = 0.2
+  mixing_mode = 'local-TF'
+  mixing_ndim = 12
+/
+ATOMIC_SPECIES
+Al 26.9815 Al.pbesol-n-rrkjus_psl.1.0.0.UPF
+N  14.0067 N.pbesol-n-rrkjus_psl.1.0.0.UPF
+Mg 24.305 Mg.pbesol-spnl-rrkjus_psl.1.0.0.UPF
+CELL_PARAMETERS (alat)
+1.000000  -0.000108  -0.000055
+-0.500093  0.866187  0.000000
+-0.000040  -0.000023  0.797076
+ATOMIC_POSITIONS (alat)
+Mg 0.2503371 0.1445328 0.3933733
+Al 0.0004577 0.5777227 0.3977931
+Al 0.7501371 0.1434942 0.3979522
+Al 0.4993377 0.5778916 0.3979522
+Al -0.0034785 0.2904105 0.7964220
+Al -0.2503291 0.7179683 0.7964220
+Al 0.5027773 0.2902780 0.7963777
+Al 0.2497372 0.7216432 0.7955407
+N  0.2493888 0.1439853 0.7269874
+N  0.0012951 0.5782062 0.7007104
+N  0.7498382 0.1425689 0.7005731
+N  0.4983869 0.5780953 0.7005731
+N  -0.0158428 0.2984243 0.2984421
+N  -0.2495711 0.7032536 0.2984421
+N  0.5164200 0.2981547 0.2985358
+N  0.2499197 0.7217485 0.3031796
+K_POINTS (automatic)
+4 4 6 0 0 0
