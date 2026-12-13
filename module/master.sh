@@ -1,8 +1,8 @@
 #!/bin/bash
 
 # check for correct # of arguments
-if [ "$#" -lt 19 ]; then
-    echo "Usage: $0 LATTICE_PARAM_A LATTICE_PARAM_C OCCUPATION SMR_METHOD DEGAUSS ECUTWFC ECUTRHO K_POINTS E_MAXSTEP DIAG_THRESHOLD SCF_CONV_THR NSCF_CONV_THR MIX_MODE MIX_BETA MIXING_NDIM RELAX_POSITIONS NBANDS VERBOSITY CORES"
+if [ "$#" -lt 20 ]; then
+    echo "Usage: $0 LATTICE_PARAM_A LATTICE_PARAM_C OCCUPATION SMR_METHOD DEGAUSS ECUTWFC ECUTRHO K_POINTS E_MAXSTEP DIAG_THRESHOLD SCF_CONV_THR NSCF_CONV_THR MIX_MODE MIX_BETA MIXING_NDIM RELAX_POSITIONS NBANDS CORES VERBOSITY NAME"
     exit 1
 fi
 
@@ -58,7 +58,7 @@ chmod 644 "$HYPERPARAMETER_DIR"
 
 ATOMIC_POSITIONS_DIR="structure/atmpos" # initial atomic positions file
 kpband=$(cat structure/kpband)
-pseudo_loader=$(cat structure/kpband)
+pseudo_loader=$(cat structure/pseudo_loader)
 cell_params=$(cat structure/cell_params)
 
 VC_RELAX_INPUT="$INPUT_DIR/vc-relax.in"
@@ -95,9 +95,9 @@ complete_dft="34" # blue
 important_variable_color="36" # cyan
 
 # toggle calculations to run
-RUN_SCF=false
-RUN_NSCF=false
-RUN_BANDS=false
+RUN_SCF=true
+RUN_NSCF=true
+RUN_BANDS=true
 RUN_PDOS=true
 
 # generate input files from templates
@@ -107,6 +107,8 @@ generate_input_file() {
     echo -e "\033[${generate_files}m- Generating $output_file from $template_file\033[0m"
     sed -e "s|{LATTICE_PARAM_A}|$LATTICE_PARAM_A|g" \
         -e "s|{LATTICE_PARAM_C}|$LATTICE_PARAM_C|g" \
+        -e "s|{CELLDM_A}|$CELLDM_A|g" \
+        -e "s|{CELLDM_CA}|$CELLDM_CA|g" \
         -e "s|{OCCUPATION}|$OCCUPATION|g" \
         -e "s|{SMR_METHOD}|$SMR_METHOD|g" \
         -e "s|{DEGAUSS}|$DEGAUSS|g" \
@@ -199,10 +201,15 @@ if [ "$RELAX_POSITIONS" = "true" ]; then
     > "$CELL_PARAMS_DIR" # erase
     echo "$CELL_PARAMETERS" | while IFS= read -r line; do echo "$line"; done > "$CELL_PARAMS_DIR"
     # extract lattice parameters from vc-relax output
-    LATTICE_PARAM_A=$(awk '/CELL_PARAMETERS/ {getline; print $1; exit}' "$VC_RELAX_OUTPUT")
-    LATTICE_PARAM_C=$(awk '/CELL_PARAMETERS/ {getline; getline; getline; print $3; exit}' "$VC_RELAX_OUTPUT")
+    # take a and c from the final (relaxed) cell, not the first BFGS step
+    LATTICE_PARAM_A=$(echo "$CELL_PARAMETERS" | awk 'NR==1 {print $1}')
+    LATTICE_PARAM_C=$(echo "$CELL_PARAMETERS" | awk 'NR==3 {print $3}')
     NAT=$(echo "$ATOMIC_POSITIONS" | wc -l) # Update the number of atoms if similar species converge together in position, idk why this would happen though
 fi
+
+# ibrav=4 templates need celldm(1) in bohr and celldm(3) = c/a; LATTICE_PARAM_A/C are in angstrom
+CELLDM_A=$(awk -v a="$LATTICE_PARAM_A" 'BEGIN {printf "%.9f", a/0.529177210903}')
+CELLDM_CA=$(awk -v a="$LATTICE_PARAM_A" -v c="$LATTICE_PARAM_C" 'BEGIN {printf "%.9f", c/a}')
 
 # Generate remaining input files with the possibly updated atomic positions
 generate_input_file "$TEMPLATE_DIR/hyperparameters.in" "$HYPERPARAMETER_DIR"
@@ -265,7 +272,7 @@ run_bands() {
     echo -e "\033[${start_calc}mRunning Bands calculation...\033[0m"
     mpirun -np $CORES pw.x < $BANDS_INPUT > $BANDS_OUTPUT
     if [ $? -ne 0 ]; then
-        echo -e echo -e "\033[${generate_files}mBands calculation failed!\033[0m"
+        echo -e "\033[${generate_files}mBands calculation failed!\033[0m"
         exit 1
     fi
     echo -e "\033[${finish_calc}mBands calculation completed in $(timer elapsed).\033[0m"
@@ -299,8 +306,14 @@ run_dos() {
 # Function to run PDOS calculation
 run_pdos() {
     echo -e "\033[${start_calc}mRunning DOS calculations...\033[0m"
-    #mpirun -np $CORES pw.x < $DOS_INPUT > $DOS_OUTPUT
-    mpirun -np $CORES projwfc.x < $RPDOS_INPUT > $OUTPUT_DIR/run_pdos.out
+    # projwfc.x projects the last pw.x run in ./tmp; without this nscf on the uniform grid
+    # it would project the bands k-path and give a path-weighted, not BZ-integrated, DOS
+    mpirun -np $CORES pw.x < $PDOS_INPUT > $PDOS_OUTPUT
+    if [ $? -ne 0 ]; then
+        echo -e "\033[${generate_files}mPDOS nscf calculation failed!\033[0m"
+        exit 1
+    fi
+    mpirun -np $CORES projwfc.x < $RPDOS_INPUT > $RPDOS_OUTPUT
     if [ $? -ne 0 ]; then
         echo -e "\033[${generate_files}mDOS calculations failed!\033[0m"
         exit 1
@@ -341,7 +354,7 @@ if [ "$RUN_NSCF" = true ]; then
 fi
 
 NSCF_FERMI_ENERGY=$(awk '/highest occupied level \(ev\):/ {print $NF} /the Fermi energy is/ {print $(NF-1)}' "$NSCF_OUTPUT")
-if [ -n "$SCF_FERMI_ENERGY" ]; then
+if [ -n "$NSCF_FERMI_ENERGY" ]; then
     echo -e "Highest occupied level (Fermi energy) found by NSCF calculation: \033[${important_variable_color}m$NSCF_FERMI_ENERGY\033[0m eV"
 else
     echo "Fermi level not found in $NSCF_OUTPUT."

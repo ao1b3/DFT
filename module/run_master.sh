@@ -21,7 +21,7 @@ E_MAXSTEP=100
 DIAG_THRESHOLD=1.0d-4
 SCF_CONV_THR=1.0d-4
 NSCF_CONV_THR=1.0d-4
-NBANDS=16 # number of valence electrons in system, Al has 3 and N has 5 therefore 3*#Al + 5*#N = 8*#Al because #N = #Al
+NBANDS=16 # number of Kohn-Sham bands; must exceed nelec/2 to include conduction bands (2x2x1 AlN: 64 electrons, 32 occupied)
 
 MIX_MODE="TF"
 MIX_BETA=.25 # initial mixing parameter
