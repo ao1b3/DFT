@@ -19,7 +19,7 @@ def parse_kpbands(kpbands_file):
             point, n_points = line.split()
             n_points = int(n_points)
             if point == "gG":
-                point = "$\Gamma$"
+                point = r"$\Gamma$"
             high_sym_points.append(point)
             indices.append(num_points)
             num_points += n_points
@@ -83,7 +83,7 @@ for band in range(len(bands)):
 
 plt.title('Band structure', fontsize=15)
 plt.xlabel('Wave vector', fontsize=13)
-plt.ylabel('Energy (eV)', fontsize=13)
+plt.ylabel('$E - E_F$ (eV)', fontsize=13)
 
 plt.xlim(0, k[-1])
 
@@ -97,7 +97,7 @@ for band in valence:
 max_conduction_energy = float('-inf')
 
 for band in conduction:
-    band_max_energy = np.min(bands[band, :] - efermi)
+    band_max_energy = np.max(bands[band, :] - efermi)
     if band_max_energy > max_conduction_energy:
         max_conduction_energy = band_max_energy
 

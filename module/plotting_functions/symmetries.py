@@ -1,7 +1,7 @@
 import numpy as np
 import pymatgen
 from pymatgen.core import Structure, Element
-from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
+from pymatgen.analysis.structure_matcher import StructureMatcher
 
 import os
 current_directory = os.getcwd()
@@ -10,21 +10,19 @@ print(f"directory: {current_directory}")
 # Load supercell
 structure = Structure.from_file('AlN221.cif')
 
-sga = SpacegroupAnalyzer(structure)
-symmetrized_structure = sga.get_symmetrized_structure()
+# indices of Al sites in the full structure (replace() needs these, not list positions)
+al_indices = [i for i, site in enumerate(structure) if site.species_string == "Al"]
 
-# find symmetrically distinct sites for Al atoms
-al_sites = [site for site in symmetrized_structure if site.species_string == "Al"]
-
-# permute Mg and Zn keeping in mind translational equivariance
+# place one Mg and one Zn on Al sites; keep only symmetry-inequivalent configurations
+matcher = StructureMatcher()
 unique_configs = []
-for i, al_site in enumerate(al_sites):
-    for j, other_al_site in enumerate(al_sites):
+for i in al_indices:
+    for j in al_indices:
         if i != j:
             new_structure = structure.copy()
             new_structure.replace(i, Element("Mg"))
             new_structure.replace(j, Element("Zn"))
-            if new_structure not in unique_configs:
+            if not any(matcher.fit(new_structure, config) for config in unique_configs):
                 unique_configs.append(new_structure)
 
 # save configurations

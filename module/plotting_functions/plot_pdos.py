@@ -19,6 +19,8 @@ def read_atomic_positions(filename):
     atomic_positions = []
     for line in lines:
         parts = line.split()
+        if not parts or parts[0].startswith(('!', '#')):
+            continue
         element = parts[0]
         coordinates = list(map(float, parts[1:]))
         atomic_positions.append((element, coordinates))
@@ -66,9 +68,8 @@ if sparse_plotting:
     ener = ener[::n]
     dos = dos[::n]
     for element_symbol in pdos_summed:
-        for orbital, orbital_type in orbitals.items():
-            if orbital_type in pdos_summed[element_symbol]:
-                pdos_summed[element_symbol][orbital_type] = pdos_summed[element_symbol][orbital_type][::n]
+        for orbital_type in pdos_summed[element_symbol]:
+            pdos_summed[element_symbol][orbital_type] = pdos_summed[element_symbol][orbital_type][::n]
 
 # Plot the summed PDOS for each element and orbital type
 color_map = {
