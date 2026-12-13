@@ -14,8 +14,8 @@
 | ΔH_f(AlN) (eV/f.u.) | -3.20 | -3.30 |
 | Acceptor level Mg / Zn (eV) | not calculated | 0.51 / 0.74 |
 
-- Mg_Al spin-polarized run: not available or not converged.
-- Zn_Al spin-polarized run: not available or not converged.
+- Mg_Al spin-polarized (4x4x6): not converged, stopped after 35 SCF iterations at accuracy 2.8e-04 Ry; last E(spin) − E(no spin) = -3.3 meV/cell; total moment 0.57 μB/cell.
+- Zn_Al spin-polarized run: not done.
 - E_f(Zn_Al) − E_f(Mg_Al) = 1.18 eV (4x4x6 runs), 1.19 eV (example_data).
 - Zn 3d DOS peak: 5.50 eV below the AlN VBM (N 2s alignment).
 - Chemical potentials (eV/atom): Al -68.5090, Mg -1721.2128, Zn -2013.8595, N -277.2664

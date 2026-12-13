@@ -70,16 +70,6 @@ def parse_pw(path):
     return r
 
 
-def parse_magnetic_moments(path):
-    """Site moments (Bohr magneton) of the last iteration; printed with verbosity='high'."""
-    t = Path(path).read_text()
-    blocks = t.split("Magnetic moment per site")
-    if len(blocks) < 2:
-        return None
-    last = blocks[-1].split("\n\n")[0]
-    return np.array([float(m) for m in re.findall(r"magn=\s*(-?[\d.]+)", last)])
-
-
 def read_bands_gnu(path):
     blocks = Path(path).read_text().strip().split("\n\n")
     arr = np.array([np.loadtxt(b.splitlines()) for b in blocks])
@@ -247,13 +237,12 @@ def write_summary(rows, dhf, mu):
               f"| Acceptor level Mg / Zn (eV) | not calculated | {EXP['EA_Mg']} / {EXP['EA_Zn']} |", ""]
     for r in rows[1:]:
         if r.get("spin_E") is None:
-            lines.append(f"- {r['system']} spin-polarized run: not available or not converged.")
+            lines.append(f"- {r['system']} spin-polarized run: not done.")
             continue
-        m = r["moments"]
-        mm = "" if m is None else f", N site moments {m[m.size // 2:].min():+.3f} to {m[m.size // 2:].max():+.3f} μB"
-        lines.append(f"- {r['system']} spin-polarized (4x4x6): total moment {r['mag']:.2f} μB/cell{mm}; "
-                     f"E(spin) − E(no spin) = {r['de_spin']:+.1f} meV/cell; "
-                     f"SCF converged: {r['spin_conv']}.")
+        state = ("converged" if r["spin_conv"] else
+                 f"not converged, stopped after {r['spin_iter']} SCF iterations at accuracy {r['spin_acc']:.1e} Ry")
+        lines.append(f"- {r['system']} spin-polarized (4x4x6): {state}; last E(spin) − E(no spin) = "
+                     f"{r['de_spin']:+.1f} meV/cell; total moment {r['mag']:.2f} μB/cell.")
     lines.append(f"- E_f(Zn_Al) − E_f(Mg_Al) = {rows[2]['ef_al'] - rows[1]['ef_al']:.2f} eV (4x4x6 runs), "
                  f"{rows[2]['ef_al_committed'] - rows[1]['ef_al_committed']:.2f} eV (example_data).")
     lines.append(f"- Zn 3d DOS peak: {rows[2]['zn3d']:.2f} eV below the AlN VBM (N 2s alignment).")
@@ -313,11 +302,16 @@ def main():
                 shift = n2s_mean(c, X) + (top0 - ref0)
                 row["zn3d"] = -grid[np.argmax(gaussian_dos(c, grid, 0.1, shift))]
             spin_out = RUNS / f"{X}_ns2_k446.out"
-            if spin_out.exists() and "!    total energy" in spin_out.read_text():
-                s = parse_pw(spin_out)
-                row.update(spin_E=s["etot_ry"], mag=s["mag"], spin_conv=s["converged"],
-                           de_spin=(s["etot_ry"] - c["etot_ry"]) * RY * 1000,
-                           moments=parse_magnetic_moments(spin_out))
+            if spin_out.exists():
+                # last SCF iteration; the run may have been stopped before convergence
+                t = spin_out.read_text()
+                last = lambda pat: float(re.findall(pat, t)[-1])
+                e = last(r"total energy\s+=\s+(-?[\d.]+) Ry")
+                row.update(spin_E=e, mag=last(r"total magnetization\s+=\s+(-?[\d.]+)"),
+                           spin_acc=last(r"estimated scf accuracy\s+<\s+([\d.Ee+-]+)"),
+                           spin_iter=t.count("estimated scf accuracy"),
+                           spin_conv="convergence has been achieved" in t,
+                           de_spin=(e - c["etot_ry"]) * RY * 1000)
         rows.append(row)
 
     plot_bands(scf)
