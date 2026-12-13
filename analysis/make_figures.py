@@ -254,6 +254,9 @@ def write_summary(rows, dhf, mu):
         lines.append(f"- {r['system']} spin-polarized (4x4x6): total moment {r['mag']:.2f} μB/cell{mm}; "
                      f"E(spin) − E(no spin) = {r['de_spin']:+.1f} meV/cell; "
                      f"SCF converged: {r['spin_conv']}.")
+    lines.append(f"- E_f(Zn_Al) − E_f(Mg_Al) = {rows[2]['ef_al'] - rows[1]['ef_al']:.2f} eV (4x4x6 runs), "
+                 f"{rows[2]['ef_al_committed'] - rows[1]['ef_al_committed']:.2f} eV (example_data).")
+    lines.append(f"- Zn 3d DOS peak: {rows[2]['zn3d']:.2f} eV below the AlN VBM (N 2s alignment).")
     lines.append("- Chemical potentials (eV/atom): " + ", ".join(f"{k} {v:.4f}" for k, v in mu.items()))
     text = "\n".join(lines) + "\n"
     (FIG / "summary.md").write_text(text)
@@ -305,6 +308,10 @@ def main():
             row["ef_al"] = formation_energy(c["etot_ry"], host["etot_ry"], mu, X)
             row["ef_n"] = row["ef_al"] + dhf
             row["ef_al_committed"] = formation_energy(r["etot_ry"], host["etot_ry"], mu, X)
+            if X == "Zn":
+                grid = np.linspace(-8, -4, 801)
+                shift = n2s_mean(c, X) + (top0 - ref0)
+                row["zn3d"] = -grid[np.argmax(gaussian_dos(c, grid, 0.1, shift))]
             spin_out = RUNS / f"{X}_ns2_k446.out"
             if spin_out.exists() and "!    total energy" in spin_out.read_text():
                 s = parse_pw(spin_out)

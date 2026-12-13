@@ -16,4 +16,6 @@
 
 - Mg_Al spin-polarized run: not available or not converged.
 - Zn_Al spin-polarized run: not available or not converged.
+- E_f(Zn_Al) − E_f(Mg_Al) = 1.18 eV (4x4x6 runs), 1.19 eV (example_data).
+- Zn 3d DOS peak: 5.50 eV below the AlN VBM (N 2s alignment).
 - Chemical potentials (eV/atom): Al -68.5090, Mg -1721.2128, Zn -2013.8595, N -277.2664
