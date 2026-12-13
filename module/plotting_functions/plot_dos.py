@@ -6,7 +6,9 @@ dir = "../data/C_bulk"
 efermi = 5.4995
 
 # read dos from DFT
-ener, dos, idos = np.loadtxt(f'{dir}/dos/pdos_files/.pdos_tot', unpack=True)
+data = np.loadtxt(f'{dir}/dos/pdos_files/.pdos_tot')
+ener = data[:, 0]
+dos = data[:, 1:1 + (data.shape[1] - 1) // 2].sum(axis=1)  # nspin=2 files hold dosup and dosdw
 
 plt.figure(figsize=(12, 7))
 plt.plot(ener-efermi, dos, c='k', label="Total DOS")
@@ -33,4 +35,6 @@ plt.show()
 data = np.genfromtxt(f'{dir}/dos/pdos_files/.pdos_tot', skip_header=1)
 
 # Write to CSV
-np.savetxt(f'{dir}/dos/dos.csv', data, delimiter=',', header='E(eV),dos(E),pdos(E)', comments='')
+with open(f'{dir}/dos/pdos_files/.pdos_tot') as f:
+    columns = f.readline().lstrip('#').split()[2:]
+np.savetxt(f'{dir}/dos/dos.csv', data, delimiter=',', header=','.join(['E(eV)'] + columns), comments='')

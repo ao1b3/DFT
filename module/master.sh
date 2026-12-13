@@ -2,7 +2,7 @@
 
 # check for correct # of arguments
 if [ "$#" -lt 20 ]; then
-    echo "Usage: $0 LATTICE_PARAM_A LATTICE_PARAM_C OCCUPATION SMR_METHOD DEGAUSS ECUTWFC ECUTRHO K_POINTS E_MAXSTEP DIAG_THRESHOLD SCF_CONV_THR NSCF_CONV_THR MIX_MODE MIX_BETA MIXING_NDIM RELAX_POSITIONS NBANDS CORES VERBOSITY NAME"
+    echo "Usage: $0 LATTICE_PARAM_A LATTICE_PARAM_C OCCUPATION SMR_METHOD DEGAUSS ECUTWFC ECUTRHO K_POINTS E_MAXSTEP DIAG_THRESHOLD SCF_CONV_THR NSCF_CONV_THR MIX_MODE MIX_BETA MIXING_NDIM RELAX_POSITIONS NBANDS CORES VERBOSITY NAME [SPIN]"
     exit 1
 fi
 
@@ -27,6 +27,7 @@ NBANDS=${17}
 CORES=${18}
 VERBOSITY=${19}
 name=${20}
+SPIN=${21:-} # optional &SYSTEM spin settings, empty for nspin=1
 
 # directories
 TEMPLATE_DIR="./templates"
@@ -138,6 +139,7 @@ generate_input_file() {
         -e "/{CELL_PARAMS}/d" \
         -e "s|{OUTPUT_DIR}|$OUTPUT_DIR|g" \
         -e "s|{CORES}|$CORES|g" \
+        -e "s|{SPIN}|$SPIN|g" \
         $template_file > $output_file
 }
 

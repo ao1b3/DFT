@@ -18,6 +18,7 @@
   ecutwfc = {ECUTWFC},
   degauss = {DEGAUSS},
   ecutrho = {ECUTRHO},
+  {SPIN}
 /
 &ELECTRONS
   electron_maxstep = {E_MAXSTEP},

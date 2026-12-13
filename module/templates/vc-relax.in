@@ -19,6 +19,7 @@
   nosym = .false.,
   ecutwfc = {ECUTWFC},
   ecutrho = {ECUTRHO},
+  {SPIN}
   occupations = '{OCCUPATION}',
   smearing = '{SMR_METHOD}',
   degauss = {DEGAUSS},

@@ -10,8 +10,10 @@ dir = "../data/C_bulk"
 sparse_plotting = False #makes plot more readable by removing data points
 
 def r_dos(name):
-    ener, dos = np.loadtxt(name, usecols=(0,1), unpack=True)
-    return ener, dos
+    data = np.loadtxt(name)
+    with open(name) as f:
+        nspin = 2 if 'up' in f.readline() else 1  # nspin=2 files hold (l)dosup and (l)dosdw
+    return data[:, 0], data[:, 1:1 + nspin].sum(axis=1)
 
 def read_atomic_positions(filename):
     with open(filename, 'r') as file:
